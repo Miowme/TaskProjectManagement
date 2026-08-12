@@ -11,9 +11,11 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import apiClient from "@/config/axios";
 import delay from "@/lib/delay";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -40,6 +42,7 @@ const formSchema = z
   });
 
 export const SignUpPage = () => {
+  const router = useRouter();
   const [loading, setLoading] = useState<boolean>(false);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -55,14 +58,19 @@ export const SignUpPage = () => {
   const handleSignUp = async (values: z.infer<typeof formSchema>) => {
     setLoading(true);
     try {
-      delay(500);
-      toast("Sign up success", {
+      await delay(500);
+      const { data } = await apiClient.post("/auth/register", values);
+      toast(data.message, {
         onAutoClose: () => {
           setLoading(false);
+          router.push("/");
         },
       });
-    } catch (error) {}
-    console.log(values);
+    } catch (error: any) {
+      toast(error.response.data.message, {
+        onAutoClose: () => setLoading(false),
+      });
+    }
   };
 
   return (
