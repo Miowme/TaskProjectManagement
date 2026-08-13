@@ -24,6 +24,7 @@ import Loading from "./Loading";
 import delay from "@/lib/delay";
 import { toast } from "sonner";
 import Link from "next/link";
+import apiClient from "@/config/axios";
 
 const formSchema = z.object({
   email: z.string().email().min(1, { message: "Email is required" }),
@@ -47,13 +48,19 @@ export function LoginForm({
   const handleLogin = async (values: z.infer<typeof formSchema>) => {
     setLoading(true);
     try {
-      await delay(1000);
-      toast("Login success", {
+      await delay(500);
+      const { data } = await apiClient.post("/auth/login", values);
+      toast(data.message, {
         onAutoClose: () => {
           setLoading(false);
         },
       });
-    } catch (error) {}
+    } catch (error: any) {
+      console.log(error);
+      toast(error?.response.data.message, {
+        onAutoClose: () => setLoading(false),
+      });
+    }
     console.log(values);
   };
 
